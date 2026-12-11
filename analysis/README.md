@@ -80,6 +80,20 @@ or causal tests. The optional `extract_revision_evidence.py --archive-root ...`
 rebuilds extracts from the original local campaign/audit archives, which are
 not distributed. Public extracts suffice for the reported summaries.
 
+The agent-note table now covers all 1,200 accepted handoffs across the 90
+original episodes. The transition analysis still selects queries 1–4 for its
+common comparison. To regenerate only the notes and their source fingerprints
+from a local campaign archive, run:
+
+```bash
+python3 analysis/extract_revision_evidence.py --archive-root PATH --handoffs-only
+```
+
+This exports the recorded `reason` fields verbatim and checks their episode,
+query, and geometry joins. It excludes raw logs and other handoff metadata;
+suspected sensitive content stops the export for review instead of being
+silently edited.
+
 The historical `15_confirmatory_contrasts.py` filename is retained for
 compatibility. Its three-task pooling is **exploratory**, because the recovered
 frozen plan (`configs/benchmark/goldilocks_v2_phase4_analysis_plan_v1.json`)

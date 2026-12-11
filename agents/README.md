@@ -4,6 +4,12 @@ This folder holds what the three agent methods were told: the task every agent
 received, the tool it used to query the surrogate and hand off a wing, and the
 extra prompts used by the reflection and planning methods.
 
+The agents' recorded decision notes are in
+[`data/agent_handoffs.csv`](../data/agent_handoffs.csv): all 1,200 accepted query
+handoffs across the 90 original episodes, including all 32 queries of the
+open-ended runs. Each note is linked to its wing and CFD result. See the
+[data guide](../data/README.md#agent-decision-notes) for the scope and columns.
+
 | Path | What it is |
 | --- | --- |
 | `workspace/TASK.md` | The task description at the top of every agent workspace |

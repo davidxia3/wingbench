@@ -39,6 +39,11 @@ graded recommendation, per wing, per CFD attempt, and per flow condition, plus
 the SuperWing records used by the failure-prediction study.
 [`data/README.md`](data/README.md) explains every column.
 
+The [agent decision notes](data/agent_handoffs.csv) include all 1,200 accepted
+handoffs across the 90 original agent episodes, with complete decision text
+and links to each proposed wing and CFD result. Open-ended episodes include
+all 32 queries; reflection and planning include their four-query runs.
+
 The comparisons have different resource conditions. Four surrogate-assisted
 baselines share 62 prior CFD records and final query budgets; SMAC3 is a
 CFD-only reference. The three agents share source data, model, tools and query

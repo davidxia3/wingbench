@@ -1,8 +1,8 @@
 # Data
 
 The tables in this folder hold the CFD records behind the paper's tables and
-numbers. The revision also supplies extracted handoff rationales and bounded
-recovery records; full model reasoning streams are not distributed. Counts of
+numbers, all 1,200 agent handoff rationales, and bounded recovery records.
+Full model reasoning streams are not distributed. Counts of
 placeholder mentions in handoffs are distinct from counts of candidate plans. The tables link to each other through
 the `episode` and `wing` columns. An episode is one
 optimization run.
@@ -15,6 +15,7 @@ optimization run.
 | `wings.csv` | wing evaluated in either study | 5,200 |
 | `cfd_attempts.csv` | mesh or flow-condition attempt in the baseline study | 13,248 |
 | `cfd_conditions.csv` | flow condition of an evaluation that has a result document | 18,723 |
+| `agent_handoffs.csv` | accepted agent query, with its complete decision note and CFD result | 1,200 |
 | `agent_nominations.csv` | wing an agent named as its current recommendation | 1,782 |
 | `agent_turns.csv` | model session of an agent episode, with its usage and cost | 1,805 |
 | `surrogate_usage.csv` | cumulative surrogate usage for one episode and checkpoint (4 or 32) | 420 |
@@ -290,11 +291,52 @@ every test. To study why wings fail, start from the 4,544 wings here. The column
   execution traces are not included.
 
 
-## Revision evidence extracts (November 10, 2026)
+## Agent decision notes
+
+`agent_handoffs.csv` contains the complete `reason` text submitted with every
+accepted handoff in the original agent study, including queries that returned
+no score. It covers all 90 episodes:
+
+| Method | Episodes | Queries per episode | Notes |
+| --- | ---: | ---: | ---: |
+| Open-ended research | 30 | 32 | 960 |
+| Reflection | 30 | 4 | 120 |
+| Planning | 30 | 4 | 120 |
+
+The December 11, 2026 release expands the previous 368-row extract to 1,200
+rows. All previously released rows are preserved. The first four queries of
+every episode remain the common comparison; the additional 840 queries belong
+to the open-ended continuation. This release adds recorded text, not new
+experiments or changed CFD grades.
+
+| Column | Meaning |
+| --- | --- |
+| `episode`, `method`, `task`, `query` | Episode identity and online query number; join to `episodes.csv` |
+| `evaluation`, `wing` | The matching online CFD evaluation and geometry IDs; join to `evaluations.csv` and `wings.csv` |
+| `delivered`, `ld`, `reasons` | Recorded CFD outcome; `ld` is empty when no complete score was returned |
+| `handoff_rationale` | The agent's complete handoff `reason`, copied verbatim without paraphrasing or redaction |
+| `source_sha256` | SHA-256 of the original handoff JSON document |
+
+These are the agents' stated reasons for proposing a wing, not independently
+verified physical explanations. An entry may discuss earlier results or
+anticipated outcomes; its outcome columns describe the result of that query.
+The export contains only the decision text and the listed join fields. It
+does not copy raw handoff documents, auxiliary workspace files referenced by
+`notes_path`, model reasoning streams, internal discussions, or execution logs.
+Pilot and resource-follow-up campaigns are outside this original-study table.
+
+The extraction script accepts `--handoffs-only` to regenerate this table and
+its provenance from an available campaign archive. The original archives are
+not required to read the notes or run the released analyses.
+
+## Revision evidence extracts
+
+The evaluator and recovery extracts were frozen on November 10, 2026. Agent
+handoff coverage was expanded on December 11, 2026 as described above.
 
 | File | Rows | Scope |
 | --- | ---: | --- |
-| `agent_handoffs.csv` | 368 | All 360 q1–q4 handoffs in 90 episodes, plus q5–q8 for A076/A080; recorded rationale, geometry/grade join and source hash |
+| `agent_handoffs.csv` | 1,200 | All q1–q32 handoffs in 30 open-ended episodes and q1–q4 handoffs in 60 reflection/planning episodes; complete rationale, geometry/grade join and source hash |
 | `agent_recoveries.csv` | 12 | Successful bounded schema/finalization recovery decisions across 11 episodes; ten decisions in nine episodes by q4 |
 | `accepted_mesh_flow_audit.csv` | 11,535 | Three conditions for each of 3,845 audited accepted-mesh requests, including reused outcomes; raw-result hash and failure codes |
 | `mesh_validation_checks.csv` | 5,826 | 1,000 source geometries at two spacing settings and all 1,913 recoverable failed geometries at default/129-layer settings |

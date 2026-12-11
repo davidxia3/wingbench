@@ -24,6 +24,15 @@ def main():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == expected, name
 
     handoffs = pd.read_csv(DATA / "agent_handoffs.csv")
+    episodes = pd.read_csv(DATA / "episodes.csv")
+    agent_episodes = episodes[episodes.study == "agent"]
+    assert len(handoffs) == agent_episodes.online_queries.sum() == 1200
+    assert not handoffs.duplicated(["episode", "query"]).any()
+    assert set(handoffs.episode) == set(agent_episodes.episode)
+    assert handoffs.handoff_rationale.fillna("").str.strip().ne("").all()
+    queries = handoffs.groupby("episode")["query"].apply(lambda values: sorted(values))
+    for episode in agent_episodes.itertuples():
+        assert queries[episode.episode] == list(range(1, episode.online_queries + 1))
     evaluations = pd.read_csv(DATA / "evaluations.csv")
     joined = handoffs.merge(evaluations[["evaluation", "wing", "delivered", "ld"]],
                             on="evaluation", suffixes=("", "_grade"), validate="one_to_one")
@@ -117,7 +126,7 @@ def main():
                         "Agent geometry changes do not by themselves demonstrate feedback-based reasoning.",
                         "Transitions are correlated within episodes and condition on different failures."]}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print("Verified 360 common agent handoffs, 270 transitions, 11535 flow conditions and 5826 mesh checks.")
+    print("Verified all 1200 agent handoffs, including 360 common-horizon notes, 270 transitions, 11535 flow conditions and 5826 mesh checks.")
     print("Flow failures: 2403/11535 conditions; 1226/3845 evaluations. Mesh: 999/1000, 1000/1000, 1/1913, 605/1913.")
 
 

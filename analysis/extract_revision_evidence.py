@@ -10,19 +10,44 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HANDOFF_SCOPE = (
+    "All 1200 accepted query handoffs in the original 90 agent episodes: "
+    "queries 1-32 in 30 open-ended episodes and queries 1-4 in 30 reflection "
+    "and 30 planning episodes. The complete reason field is exported verbatim, "
+    "including unsuccessful queries; rationales are agent statements, not "
+    "independently verified diagnoses. Raw logs and model reasoning streams "
+    "are not included."
+)
 
 
-def dump_csv(name, rows):
+def check_rationale(reason, episode, query):
+    """Fail closed on sensitive content; never silently rewrite a recorded note."""
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError(f"Missing decision note: {episode} q{query}")
+    forbidden = (
+        r"/Users/|/home/|/srv/|/tmp/|/workspace/|/opt/",
+        r"(?:https?|s3|ssh)://|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",
+        r"\b(?:api[_-]?key|access[_-]?token|password)\b|\bBearer\s+\S+",
+        r"\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]+",
+        r"-----BEGIN .*PRIVATE KEY|\b(?:rebuttal|reviewer|advisor|openreview)\b",
+        r"^[=+@-]|[\x00-\x08\x0b\x0c\x0e-\x1f]",
+    )
+    if any(re.search(pattern, reason, re.IGNORECASE) for pattern in forbidden):
+        raise ValueError(f"Decision note needs publication review: {episode} q{query}")
+
+
+def dump_csv(name, rows, lineterminator="\r\n"):
     with (ROOT / "data" / name).open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator=lineterminator)
         writer.writeheader()
         writer.writerows(rows)
 
 
-def main(archive):
+def main(archive, handoffs_only=False):
     sources = {}
 
     def read(path, base=ROOT):
@@ -38,21 +63,48 @@ def main(archive):
     for ep in eps:
         if ep["study"] != "agent":
             continue
-        horizon = 8 if ep["episode"] in {"A076", "A080"} else 4
+        horizon = int(ep["online_queries"])
         for q in range(1, horizon + 1):
             path = private / ep["original_id"] / "handoffs" / f"q{q:02d}.json"
             h = read(path, archive)
             grade = ev[(ep["episode"], q)]
+            assert h["episode_id"] == ep["original_id"]
+            assert h["query_slot"] == q
             assert grade["wing"] == h["proposed"]["geometry_sha256"]
             reason = h.get("reason", "")
             # Only the public decision rationale is exported, not full reasoning streams.
-            assert "/Users/" not in reason and "api_key" not in reason.lower()
+            check_rationale(reason, ep["episode"], q)
             handoffs.append(dict(episode=ep["episode"], method=ep["method"], task=ep["task"], query=q,
                                  evaluation=grade["evaluation"], wing=grade["wing"], delivered=grade["delivered"],
                                  ld=grade["ld"], reasons=grade["reasons"], handoff_rationale=reason,
                                  source_sha256=sources[str(path.relative_to(archive))]))
-    assert len(handoffs) == 368
-    dump_csv("agent_handoffs.csv", handoffs)
+    expected = {(ep["episode"], q) for ep in eps if ep["study"] == "agent"
+                for q in range(1, int(ep["online_queries"]) + 1)}
+    assert len(handoffs) == len(expected) == 1200
+    assert {(r["episode"], r["query"]) for r in handoffs} == expected
+    release = {
+        "date": "2026-12-11", "episodes": 90, "handoffs": len(handoffs),
+        "common_query_1_to_4_handoffs": 360,
+        "open_ended_query_5_to_32_handoffs": 840,
+        "by_method": {method: sum(r["method"] == method for r in handoffs)
+                      for method in sorted({r["method"] for r in handoffs})},
+        "text_processing": "Verbatim accepted-handoff reason fields; no redactions or paraphrases.",
+        "excluded": ["Raw handoff documents", "Workspace files referenced by notes_path",
+                     "Model reasoning streams and execution logs", "Internal discussions",
+                     "Pilot and resource-follow-up campaigns"],
+    }
+    dump_csv("agent_handoffs.csv", handoffs, lineterminator="\n")
+    if handoffs_only:
+        path = ROOT / "data/revision_evidence_provenance.json"
+        metadata = json.loads(path.read_text())
+        metadata["sources_sha256"].update(sources)
+        metadata["agent_handoff_scope"] = HANDOFF_SCOPE
+        metadata["agent_handoff_release"] = release
+        metadata["extract_sha256"]["agent_handoffs.csv"] = hashlib.sha256(
+            (ROOT / "data/agent_handoffs.csv").read_bytes()).hexdigest()
+        path.write_text(json.dumps(metadata, indent=2) + "\n")
+        print(f"Exported {len(handoffs)} complete decision notes across 90 agent episodes.")
+        return
 
     flow = []
     inventory_path = ROOT / "rebuttal/mesh_forensics_v1/inventory.jsonl"
@@ -124,7 +176,8 @@ def main(archive):
         "failed_mesh_snapshot_utc": census["updated_at_utc"],
         "failed_mesh_order_algorithm": order["algorithm"],
         "failed_mesh_reporting_rule": census["reporting_rule"],
-        "agent_handoff_scope": "All 360 first-four-query handoffs in 90 episodes, plus q5-q8 in two selected open-ended examples; rationales are agent statements, not independently verified diagnoses.",
+        "agent_handoff_scope": HANDOFF_SCOPE,
+        "agent_handoff_release": release,
         "recovery_scope": "Successful bounded-recovery outcomes from the archived audit; retains every episode in the main results.",
         "extract_sha256": {name: hashlib.sha256((ROOT / "data" / name).read_bytes()).hexdigest()
                            for name in ["agent_handoffs.csv", "accepted_mesh_flow_audit.csv", "mesh_validation_checks.csv", "agent_recoveries.csv"]},
@@ -136,4 +189,7 @@ def main(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive-root", type=Path, required=True)
-    main(parser.parse_args().archive_root)
+    parser.add_argument("--handoffs-only", action="store_true",
+                        help="Update decision notes and their provenance without rebuilding other audits.")
+    args = parser.parse_args()
+    main(args.archive_root, handoffs_only=args.handoffs_only)
