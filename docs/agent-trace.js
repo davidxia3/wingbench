@@ -88,19 +88,18 @@
 
     function updateChangeLegend() {
       const frame = frames[index], legend = $('#trace-change-legend');
-      const hasChange = index > 0 && !frame.sameAsPrevious && !transition;
+      const hasChange = index > 0 && !frame.sameAsPrevious;
       legend.dataset.scale = String(hasChange && view === 'changes');
-      $('#trace-change-title').textContent = transition ? 'Changing the recorded geometry' : index === 0 ? 'First proposal' : frame.sameAsPrevious ? `Same geometry as Q${frame.query - 1}` : `Geometry changes from Q${frame.query - 1}`;
-      if (transition) $('#trace-change-detail').textContent = 'Camera and scale stay fixed. Intermediate shapes are not CFD evaluations.';
-      else if (index === 0) $('#trace-change-detail').textContent = 'Select a later query to see which parts of the wing changed.';
-      else if (frame.sameAsPrevious) $('#trace-change-detail').textContent = 'The agent resubmitted the identical design; no shape changes are highlighted.';
+      $('#trace-change-title').textContent = index === 0 ? 'First proposal' : frame.sameAsPrevious ? `Same geometry as Q${frame.query - 1}` : `Geometry changes from Q${frame.query - 1}`;
+      if (index === 0) $('#trace-change-detail').textContent = 'Select a later query to see which parts of the wing changed.';
+      else if (frame.sameAsPrevious) $('#trace-change-detail').textContent = '0 of 38 design variables changed.';
       else {
         const shift = frame.maxDisplacement * 100;
         const precision = shift < .1 ? 3 : shift < 1 ? 2 : 1;
         $('#trace-change-detail').textContent = `${frame.parameterChanges.length} of 38 design variables changed. Largest surface shift: ${shift.toFixed(precision)}% of reference chord.`;
       }
       $('#trace-color-note').textContent = view === 'changes'
-        ? 'Red = more change; colors rescale each step. Dashed outline = previous query.'
+        ? 'Red = more change.'
         : 'Choose Changes to highlight surface displacement from the previous query.';
     }
 
@@ -241,5 +240,6 @@
     $('#toggle-motion').hidden = true;
     $$('[data-view],#trace-previous,#trace-next').forEach(button => button.disabled = true);
     $('#trace-display-note').textContent = 'Static first proposal. Open the source trace for the full record.';
+    $('#trace-display-note').hidden = false;
   });
 })();
