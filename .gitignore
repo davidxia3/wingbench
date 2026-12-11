@@ -305,6 +305,9 @@
 !/docs/assets/
 !/docs/.nojekyll
 !/docs/app.js
+!/docs/agent-trace.js
+!/docs/assets/agent-trace.json
+!/docs/assets/agent-trace-fallback.svg
 !/docs/assets/agent-results.csv
 !/docs/assets/agent-results.json
 !/docs/assets/baseline-results.csv

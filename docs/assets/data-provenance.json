@@ -49,5 +49,17 @@
     "high": 0.66
   },
   "task_source": "agents/tasks/task_documents.json; verified against data/episodes.csv",
-  "aerotransformer_paper": "https://arxiv.org/abs/2604.18062"
+  "aerotransformer_paper": "https://arxiv.org/abs/2604.18062",
+  "hero_trace": {
+    "episode": "A076",
+    "selection": "The first eight consecutive queries of the published A076 case study; queries 5\u20138 are from the open-ended extension.",
+    "source": "https://github.com/davidxia3/wingbench/blob/main/data/agent_handoffs.csv",
+    "sources": {
+      "agent_handoffs.csv": "ea8bccf17370553e884f1ff55641f6bd38ddd06fb17ff877bc4016b2dbb90887",
+      "evaluations.csv": "cecf4d2131b3f8f40ad07ad5bce5c59fb3acc8579bdd26d4cf14834fb78c205a",
+      "wings.csv": "3a4a75f1c445721174646c3220350ae58b983bc6af1393afd5955928f14207ac",
+      "episodes.csv": "1520e7396137381e131c2477605db91f51a63135aa3e5e005154670141178285"
+    },
+    "displayNote": "Quotes are excerpts from agent notes before each query, not validated physical explanations. Scores are online CFD results. Rendered surfaces follow the recorded 38 design variables; interpolated transitions are not evaluated designs."
+  }
 }
