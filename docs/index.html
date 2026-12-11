@@ -15,9 +15,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/favicon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/fonts.css">
-  <link rel="stylesheet" href="./style.css?v=7">
-  <script src="./app.js?v=7" defer></script>
-  <script src="./agent-trace.js?v=7" defer></script>
+  <link rel="stylesheet" href="./style.css?v=8">
+  <script src="./app.js?v=8" defer></script>
+  <script src="./agent-trace.js?v=8" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","name":"WingBench: Benchmarking How AI Agents Search for Better Designs","url":"https://arxiv.org/abs/2611.28418","datePublished":"2026-11-20","author":[{"@type":"Person","name":"Yiming Yang"},{"@type":"Person","name":"David Xia"},{"@type":"Person","name":"Jisen Li"},{"@type":"Person","name":"Yuqing Jian"},{"@type":"Person","name":"Yunjia Yang"},{"@type":"Person","name":"Koray Aydin"},{"@type":"Person","name":"Zhaoran Wang"}]}</script>
 </head>
 <body>
@@ -60,28 +60,33 @@
       </div>
       <div class="wing-stage trace-stage" id="wing-stage" aria-label="Replay a recorded agent episode">
         <div class="trace-header">
-          <div><span class="trace-eyebrow">Follow an agent's search</span><p>Open-ended research <span>· Low load, C<sub>L</sub> = 0.15</span></p></div>
-          <button type="button" class="trace-play" id="toggle-motion" disabled aria-label="Play agent episode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg><span>Play</span></button>
+          <div><span class="trace-eyebrow">Follow an agent's search</span><p>Open-ended research <span>· High load, C<sub>L</sub> = 0.66</span></p></div>
+          <div class="trace-episode-gain"><span>L/D, first to final query</span><strong>23.97 <small>to</small> 31.70</strong><span>32.3% improvement</span></div>
         </div>
         <div class="trace-decision" id="trace-decision" aria-live="off" aria-atomic="true">
-          <div class="trace-step-label"><span id="trace-query">Query 01 / 08</span><span>Agent note before this test</span></div>
-          <h2 id="trace-title">Test a high-scoring prediction</h2>
-          <blockquote><p id="trace-quote">“tests whether the surrogate's monotone sweep gain extrapolates to the real solver”</p></blockquote>
+          <div class="trace-step-label"><span id="trace-query">Query 01 / 32</span><span id="trace-note-type">Agent note before this test</span></div>
+          <h2 id="trace-title">Start from a dataset wing</h2>
+          <blockquote><p id="trace-quote">“dataset wing 513: best complete official-surrogate score of all 83 geometries queried (23.96)”</p></blockquote>
         </div>
         <div class="trace-model">
-          <div class="trace-view-tabs" role="group" aria-label="Wing display style"><button type="button" data-view="surface" aria-pressed="true" disabled>Surface</button><button type="button" data-view="wireframe" aria-pressed="false" disabled>Wireframe</button></div>
+          <div class="trace-view-tabs" role="group" aria-label="Wing display style"><button type="button" data-view="changes" aria-pressed="true" disabled>Changes</button><button type="button" data-view="surface" aria-pressed="false" disabled>Surface</button><button type="button" data-view="wireframe" aria-pressed="false" disabled>Wireframe</button></div>
           <span class="trace-model-label" id="trace-model-label">Proposed wing · Q1</span>
-          <img class="wing-fallback" src="./assets/agent-trace-fallback.svg" alt="Recorded first proposal in episode A076; its mesh was rejected" width="860" height="430">
-          <canvas id="wing-canvas" tabindex="0" aria-label="Recorded proposal from agent episode A076, query 1. Drag or use arrow keys to rotate."></canvas>
-          <span class="trace-rotate-hint">Drag to rotate</span>
+          <img class="wing-fallback" src="./assets/agent-trace-fallback.svg" alt="Recorded first proposal in episode A065; L/D 23.97" width="860" height="430">
+          <canvas id="wing-canvas" tabindex="0" aria-label="Recorded proposal from agent episode A065, query 1. Drag or use arrow keys to rotate."></canvas>
+          <span class="trace-rotate-hint">Fixed view between queries · Drag to rotate</span>
         </div>
-        <div class="trace-feedback" data-status="mesh" id="trace-feedback">
-          <div class="trace-outcome"><span class="trace-field-label">CFD feedback</span><strong id="trace-result">Mesh rejected</strong><span id="trace-result-detail">No complete score</span></div>
-          <div class="trace-parameter"><span class="trace-field-label">Sweep</span><strong id="wing-sweep">47.7°</strong></div>
-          <div class="trace-parameter"><span class="trace-field-label">Root thickness</span><strong id="wing-thickness">15.57%</strong></div>
+        <div class="trace-change-legend" id="trace-change-legend"><div class="trace-change-heading"><strong id="trace-change-title">First proposal</strong><span class="trace-color-scale" aria-hidden="true"></span></div><p id="trace-change-detail">Select a later query to see what changed.</p><p id="trace-color-note">Red shows larger geometry changes, with a separate scale for each query.</p></div>
+        <div class="trace-feedback" data-status="valid" id="trace-feedback">
+          <div class="trace-outcome"><span class="trace-field-label">CFD feedback</span><strong id="trace-result">L/D 23.97</strong><span id="trace-result-detail">All three conditions accepted</span></div>
+          <div class="trace-parameter"><span class="trace-field-label">Aspect ratio</span><strong id="wing-aspect">10.56</strong></div>
+          <div class="trace-parameter"><span class="trace-field-label">Root thickness</span><strong id="wing-thickness">14.40%</strong></div>
         </div>
-        <div class="trace-navigation"><div class="trace-queries" id="trace-queries" role="group" aria-label="Select a recorded CFD query"></div></div>
-        <div class="trace-footer"><p>First 8 of 32 queries · Episode A076 <a href="https://github.com/davidxia3/wingbench/blob/main/data/agent_handoffs.csv" target="_blank" rel="noopener">Source trace</a></p><p id="trace-display-note">Recorded shapes and note excerpts. Transitions are interpolated.</p></div>
+        <div class="trace-navigation">
+          <div class="trace-playback" role="group" aria-label="Episode playback"><button type="button" class="trace-step-button" id="trace-previous" disabled aria-label="Previous query">Previous</button><button type="button" class="trace-play" id="toggle-motion" disabled aria-label="Play agent episode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg><span>Play</span></button><button type="button" class="trace-step-button" id="trace-next" disabled aria-label="Next query">Next</button><span class="trace-position" id="trace-position">1 / 32</span></div>
+          <p class="trace-query-guide">All 32 CFD queries <span>L/D or Failed</span></p>
+          <div class="trace-queries" id="trace-queries" role="group" aria-label="Select a recorded CFD query"></div>
+        </div>
+        <div class="trace-footer"><p>Complete episode A065 <a href="./assets/agent-trace-notes.csv" download>Notes &amp; sources</a></p><p id="trace-display-note">Recorded shapes and note excerpts. Transitions are interpolated.</p></div>
       </div>
     </section>
     <div class="hero-bottom container"><span>Open benchmark · Real CFD feedback</span><a href="#background">Explore the research <span class="scroll-mark" aria-hidden="true"></span></a></div>

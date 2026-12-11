@@ -51,15 +51,25 @@
   "task_source": "agents/tasks/task_documents.json; verified against data/episodes.csv",
   "aerotransformer_paper": "https://arxiv.org/abs/2604.18062",
   "hero_trace": {
-    "episode": "A076",
-    "selection": "The first eight consecutive queries of the published A076 case study; queries 5\u20138 are from the open-ended extension.",
-    "source": "https://github.com/davidxia3/wingbench/blob/main/data/agent_handoffs.csv",
+    "episode": "A065",
+    "selection": "All 32 consecutive online queries of A065, selected for its large first-to-final L/D increase. Queries 5\u201332 are from the open-ended extension. This is an illustrative episode, not an aggregate comparison.",
+    "source": "./assets/agent-trace-notes.csv",
+    "resultsSource": "https://github.com/davidxia3/wingbench/blob/main/data/evaluations.csv",
+    "geometrySource": "https://github.com/davidxia3/wingbench/blob/main/data/wings.csv",
     "sources": {
       "agent_handoffs.csv": "ea8bccf17370553e884f1ff55641f6bd38ddd06fb17ff877bc4016b2dbb90887",
       "evaluations.csv": "cecf4d2131b3f8f40ad07ad5bce5c59fb3acc8579bdd26d4cf14834fb78c205a",
       "wings.csv": "3a4a75f1c445721174646c3220350ae58b983bc6af1393afd5955928f14207ac",
       "episodes.csv": "1520e7396137381e131c2477605db91f51a63135aa3e5e005154670141178285"
     },
-    "displayNote": "Quotes are excerpts from agent notes before each query, not validated physical explanations. Scores are online CFD results. Rendered surfaces follow the recorded 38 design variables; interpolated transitions are not evaluated designs."
+    "notesSha256": "48608657a034cd93e1b0748625d33e046711830de1741aaa2204ec94cf840388",
+    "summary": {
+      "firstLd": 23.968767281625084,
+      "finalLd": 31.704679680114662,
+      "gainPercent": 32.2749697871199,
+      "validQueries": 26,
+      "uniqueGeometries": 31
+    },
+    "displayNote": "Quotes are excerpts from agent notes before each query, not validated physical explanations. Scores are online CFD results. Rendered surfaces follow the recorded 38 design variables; interpolated transitions are not evaluated designs. Change colors show displacement of corresponding surface points from the preceding query, rescaled within each step. They are not pressure or flow fields. Geometry uses one common coordinate frame and camera scale."
   }
 }
