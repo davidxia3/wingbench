@@ -30,9 +30,10 @@
       return faces.map(face => maximum > 0 ? face.reduce((sum, k) => sum + distances[k], 0) / face.length / maximum : 0);
     });
     let index = 0, vertices = shapes[0], transition = null, hold = 0;
-    let paused = reducedMotion.matches, visible = true, dirty = true, dragging = false;
-    let width = 0, height = 0, yaw = -1.05, elevation = .78, view = 'changes';
-    let camera, pointer = { x: 0, y: 0 }, last = performance.now(), drawn = 0;
+    let paused = reducedMotion.matches, visible = true, dirty = true;
+    let width = 0, height = 0, view = 'changes';
+    const yaw = -1.05, elevation = .78;
+    let camera, last = performance.now(), drawn = 0;
     const HOLD_MS = 6500, MORPH_MS = 1250;
     const statusLabels = { valid: 'Valid score', mesh: 'Mesh rejected', timeout: 'Solver timeout', execution: 'Execution error' };
 
@@ -81,7 +82,7 @@
       stage.classList.toggle('is-morphing', moving);
       canvas.setAttribute('aria-label', moving
         ? `Visual interpolation toward the recorded proposal at query ${frame.query}; intermediate shapes were not evaluated.`
-        : `Agent episode ${trace.episode}, query ${frame.query}: ${frame.title}. ${statusLabels[frame.status]}${frame.ld === null ? ', no complete score' : `, L/D ${frame.ld.toFixed(2)}`}. Sweep ${frame.sweep.toFixed(1)} degrees, root thickness ${(frame.rootThickness * 100).toFixed(2)} percent of chord. Drag or use arrow keys to rotate.`);
+        : `Agent episode ${trace.episode}, query ${frame.query}: ${frame.title}. ${statusLabels[frame.status]}${frame.ld === null ? ', no complete score' : `, L/D ${frame.ld.toFixed(2)}`}. Sweep ${frame.sweep.toFixed(1)} degrees, root thickness ${(frame.rootThickness * 100).toFixed(2)} percent of chord.`);
       updateChangeLegend();
     }
 
@@ -196,7 +197,7 @@
           vertices = transition.from.map((vertex, i) => vertex.map((value, k) => value + (transition.to[i][k] - value) * eased));
           if (t >= 1) { vertices = shapes[index]; transition = null; updateFeedback(); }
           dirty = true;
-        } else if (!transition && !paused && !dragging) {
+        } else if (!transition && !paused) {
           hold += delta;
           queryButtons[index].style.setProperty('--step-progress', Math.min(hold / HOLD_MS, 1));
           if (hold >= HOLD_MS) {
@@ -228,28 +229,6 @@
         view = button.dataset.view;
         $$('[data-view]').forEach(other => other.setAttribute('aria-pressed', String(other === button))); updateChangeLegend(); dirty = true;
       });
-    });
-    canvas.addEventListener('pointerdown', event => {
-      paused = true; dragging = true; pointer = { x: event.clientX, y: event.clientY };
-      if (transition) { vertices = shapes[index]; transition = null; updateFeedback(); dirty = true; }
-      canvas.setPointerCapture(event.pointerId); canvas.classList.add('dragging'); motionLabel();
-    });
-    canvas.addEventListener('pointermove', event => {
-      if (!dragging) return;
-      yaw += (event.clientX - pointer.x) * .007;
-      elevation = Math.max(-.45, Math.min(1.25, elevation + (event.clientY - pointer.y) * .006));
-      pointer = { x: event.clientX, y: event.clientY }; fitCamera();
-    });
-    const endDrag = () => { dragging = false; canvas.classList.remove('dragging'); };
-    canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-    canvas.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault(); paused = true; motionLabel();
-      if (event.key === 'ArrowLeft') yaw -= .1;
-      if (event.key === 'ArrowRight') yaw += .1;
-      if (event.key === 'ArrowUp') elevation = Math.min(1.25, elevation + .1);
-      if (event.key === 'ArrowDown') elevation = Math.max(-.45, elevation - .1);
-      fitCamera();
     });
     new ResizeObserver(resize).observe(canvas);
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) dirty = true; }, { rootMargin: '30px' }).observe(stage);
