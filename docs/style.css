@@ -31,6 +31,8 @@ strong{font-weight:700}svg{display:block}sup{font-size:10px;margin-left:3px;colo
 .hero-title em{font-family:Georgia,'Times New Roman',serif;font-weight:400;color:var(--mint);font-size:1.15em;letter-spacing:-1px;white-space:nowrap}
 .hero-description{font-size:16px;line-height:1.85;color:#b3c5d2;max-width:470px;margin-top:24px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:31px}
+.venue-badge{display:inline-flex;align-items:center;gap:11px;margin-top:22px;padding:5px 16px 5px 5px;border:1px solid #8adfd366;border-radius:999px;background:#8adfd316;color:#e4f7f4;font-size:14px;font-weight:650;letter-spacing:.2px;line-height:1.4}.venue-badge span{padding:3px 10px;border-radius:999px;background:var(--mint);color:var(--night);font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.hero h1+.venue-badge+.hero-title{margin-top:20px}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:7px;font-size:14px;font-weight:650;text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s}
 .button svg{width:18px;height:18px}.button:hover{transform:translateY(-2px)}.button-primary{color:#102d3e;background:var(--mint);border:1px solid var(--mint)}.button-primary:hover{background:#b2eee5;box-shadow:0 5px 30px #8adfd31c}.button-secondary{border:1px solid #5a778d;background:#ffffff03;color:#e9f3f9}.button-secondary:hover{background:#ffffff0c}
 .publication-note{font-size:12px;color:#8da5b8;letter-spacing:.3px;margin-top:19px}
