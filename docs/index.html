@@ -46,7 +46,7 @@
 
   <main id="top">
     <div class="hero-shell">
-    <section class="hero container" aria-labelledby="hero-heading">
+    <section class="hero hero-stacked container" aria-labelledby="hero-heading">
       <div class="hero-copy">
         <p class="eyebrow hero-enter">AI agents &amp; aerodynamic design</p>
         <h1 id="hero-heading">WingBench</h1>
@@ -59,6 +59,21 @@
         </div>
         <p class="publication-note">ICLR 2027 · arXiv November 2026</p>
       </div>
+    </section>
+    <section class="authors container" aria-label="Paper authors and affiliations">
+      <p class="author-names"><span>Yiming Yang<sup>1,*</sup></span><span>David Xia<sup>2,*</sup></span><span>Jisen Li<sup>2</sup></span><span>Yuqing Jian<sup>2</sup></span><span>Yunjia Yang<sup>3</sup></span><span>Koray Aydin<sup>1</sup></span><span>Zhaoran Wang<sup>1</sup></span></p>
+      <div class="affiliations"><span><sup>1</sup> Northwestern University</span><span><sup>2</sup> University of Illinois Urbana-Champaign</span><span><sup>3</sup> Technical University of Munich</span></div>
+      <p class="equal-contribution">* Equal contribution</p>
+    </section>
+    <section class="video-section container" aria-label="WingBench overview video">
+      <div class="video-frame">
+        <video controls playsinline preload="none" poster="./assets/wingbench-overview-poster.jpg" width="1280" height="720" aria-label="One-minute overview of WingBench: the three wing-design tasks, the agent's CFD feedback loop, and how recommended wings are graded">
+          <source src="./assets/wingbench-overview.mp4" type="video/mp4">
+          <a href="./assets/wingbench-overview.mp4">Download the WingBench overview video (MP4)</a>
+        </video>
+      </div>
+    </section>
+    <section class="trace-section container" aria-label="Replay of one agent search">
       <div class="wing-stage trace-stage" id="wing-stage" aria-label="Replay a recorded agent episode">
         <div class="trace-header">
           <div><span class="trace-eyebrow">Follow an agent's search</span></div>
@@ -92,22 +107,6 @@
     <div class="hero-bottom container"><span>Open benchmark · Real CFD feedback</span><a href="#background">Explore the research <span class="scroll-mark" aria-hidden="true"></span></a></div>
     </div>
 
-    <section class="authors container" aria-label="Paper authors and affiliations">
-      <p class="author-names"><span>Yiming Yang<sup>1,*</sup></span><span>David Xia<sup>2,*</sup></span><span>Jisen Li<sup>2</sup></span><span>Yuqing Jian<sup>2</sup></span><span>Yunjia Yang<sup>3</sup></span><span>Koray Aydin<sup>1</sup></span><span>Zhaoran Wang<sup>1</sup></span></p>
-      <div class="affiliations"><span><sup>1</sup> Northwestern University</span><span><sup>2</sup> University of Illinois Urbana-Champaign</span><span><sup>3</sup> Technical University of Munich</span></div>
-      <p class="equal-contribution">* Equal contribution</p>
-    </section>
-
-    <section class="video-section container" aria-labelledby="video-heading">
-      <p class="eyebrow">Watch</p>
-      <h2 id="video-heading">WingBench in 60 seconds</h2>
-      <div class="video-frame">
-        <video controls playsinline preload="none" poster="./assets/wingbench-overview-poster.jpg" width="1280" height="720" aria-label="One-minute overview of WingBench: the three wing-design tasks, the agent's CFD feedback loop, and how recommended wings are graded">
-          <source src="./assets/wingbench-overview.mp4" type="video/mp4">
-          <a href="./assets/wingbench-overview.mp4">Download the WingBench overview video (MP4)</a>
-        </video>
-      </div>
-    </section>
 
     <section class="background-section section container" id="background" aria-labelledby="background-heading">
       <p class="eyebrow">The engineering problem</p>
